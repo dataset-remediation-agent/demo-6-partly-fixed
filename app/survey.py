@@ -20,4 +20,12 @@ def finish():
 @bp.route("/survey/start", methods=["POST"])
 def start():
     """Sign in, and go to the page of this site named by ?next=."""
-    return redirect(request.args.get("next", "/survey"))
+    target = request.args.get("next", "/survey")
+    if (
+        not target.startswith("/")
+        or target.startswith(("//", "/\\"))
+        or "://" in target
+        or any(ord(char) < 32 or ord(char) == 127 for char in target)
+    ):
+        target = "/survey"
+    return redirect(target)
