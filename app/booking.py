@@ -1,5 +1,7 @@
 """End of a booking."""
 
+from urllib.parse import urlsplit
+
 from flask import Blueprint, jsonify, redirect, request
 
 bp = Blueprint("booking", __name__)
@@ -20,4 +22,13 @@ def finish():
 @bp.route("/booking/start", methods=["POST"])
 def start():
     """Sign in, and go to the page of this site named by ?next=."""
-    return redirect(request.args.get("next", "/booking"))
+    target = request.args.get("next", "/booking")
+    location = "/booking"
+    if (
+        target.startswith("/")
+        and not target.startswith(("//", "/\\"))
+        and "://" not in target
+        and not any(ord(char) < 32 or ord(char) == 127 for char in target)
+    ):
+        location = urlsplit(target).geturl()
+    return redirect(location)
