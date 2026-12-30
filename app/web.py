@@ -2,9 +2,12 @@
 
 from flask import Flask, jsonify, redirect, request
 
+from app import booking, payment, survey, training
 from app.orders import complete_order
 
 app = Flask(__name__)
+for module in (booking, payment, survey, training):
+    app.register_blueprint(module.bp)
 
 
 @app.route("/login", methods=["POST"])
