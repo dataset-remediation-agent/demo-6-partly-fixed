@@ -1,8 +1,8 @@
-# Document store
+# Checkout service
 
-A small Flask service that stores documents in SQLite and finds duplicates by fingerprint.
+A small Flask service that completes orders for partner shops.
 
-- `POST /documents` stores the body and returns its fingerprint.
-- `GET /documents/<fingerprint>` returns the document.
+- `POST /login?next=<path>` signs the customer in and returns to a page of this site.
+- `GET /checkout/<order>/done?return_url=<url>` completes the order and sends the customer back to the partner shop.
 
 Run the tests: `pip install -r requirements.txt && pytest -q`

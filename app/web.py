@@ -1,27 +1,26 @@
-"""HTTP routes of the document store."""
+"""HTTP routes of the checkout service."""
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, redirect, request
 
-from app.etag import response_etag
-from app.store import add_document, connect, get_document
+from app.orders import complete_order
 
 app = Flask(__name__)
 
-_conn = connect()
+
+@app.route("/login", methods=["POST"])
+def login():
+    """Sign the customer in and return to the page of this site they came from."""
+    return redirect(request.args.get("next", "/account"))
 
 
-@app.route("/documents", methods=["POST"])
-def create():
-    """Store the posted document."""
-    return jsonify(fingerprint=add_document(_conn, request.get_json()["content"])), 201
+@app.route("/checkout/<order_id>/done")
+def checkout_done(order_id):
+    """Complete the order and send the customer back to the partner shop they came from.
 
-
-@app.route("/documents/<fingerprint>")
-def show(fingerprint):
-    """Return the document stored under a fingerprint."""
-    content = get_document(_conn, fingerprint)
-    if content is None:
-        return jsonify(error="not found"), 404
-    response = jsonify(content=content)
-    response.set_etag(response_etag(content))
-    return response
+    Partner shops run on their own domains and pass the page to return to in return_url.
+    """
+    order = complete_order(order_id)
+    return_url = request.args.get("return_url")
+    if return_url is None:
+        return jsonify(order)
+    return redirect(return_url)

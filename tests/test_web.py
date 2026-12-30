@@ -3,14 +3,16 @@
 from app.web import app
 
 
-def test_document_round_trip():
-    client = app.test_client()
-    created = client.post("/documents", json={"content": "report"})
-    assert created.status_code == 201
-    shown = client.get("/documents/" + created.get_json()["fingerprint"])
-    assert shown.get_json()["content"] == "report"
-    assert shown.headers["ETag"]
+def test_checkout_without_return_url_shows_the_order():
+    body = app.test_client().get("/checkout/42/done").get_json()
+    assert body == {"id": "42", "status": "completed"}
 
 
-def test_unknown_document():
-    assert app.test_client().get("/documents/none").status_code == 404
+def test_login_returns_to_the_page_the_customer_came_from():
+    response = app.test_client().post("/login?next=/cart")
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/cart"
+
+
+def test_login_goes_to_the_account_page_by_default():
+    assert app.test_client().post("/login").headers["Location"] == "/account"
