@@ -1,5 +1,7 @@
 """HTTP routes of the checkout service."""
 
+from urllib.parse import urlsplit
+
 from flask import Flask, jsonify, redirect, request
 
 from app import booking, payment, survey, training
@@ -13,7 +15,16 @@ for module in (booking, payment, survey, training):
 @app.route("/login", methods=["POST"])
 def login():
     """Sign the customer in and return to the page of this site they came from."""
-    return redirect(request.args.get("next", "/account"))
+    target = request.args.get("next", "/account")
+    if (
+        not target.startswith("/")
+        or target.startswith(("//", "/\\"))
+        or "://" in target
+        or any(ord(char) < 32 or ord(char) == 127 for char in target)
+    ):
+        target = "/account"
+    
+    return redirect(urlsplit(target).geturl())
 
 
 @app.route("/checkout/<order_id>/done")
